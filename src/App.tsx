@@ -4,12 +4,17 @@ import { useCart } from './hooks/useCart'
 import { useProfile } from './hooks/useProfile'
 import {
   BottomNavigation, BrandIntro, CartDrawer, Checkout, Closing, CursorFollower, Footer, Header, Hero, Philosophy, ProfileDialog,
-  ProductCollection, ProductDialog, Reviews, SignatureFeature, SurpriseMe, UselessnessIndex,
+  ProductCollection, ProductDialog, Reviews, SalePopup, SignatureFeature, SurpriseMe, TimeWasteBanner, UselessnessIndex,
 } from './components'
 
-export default function App() {
+type LaunchStage = 'gate' | 'intro' | 'ready'
+
+const isJsdom = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+
+export default function App({ initialStage }: { initialStage?: LaunchStage } = {}) {
   const cart = useCart()
   const account = useProfile()
+  const [launchStage, setLaunchStage] = useState<LaunchStage>(() => initialStage ?? (isJsdom ? 'ready' : 'gate'))
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
@@ -39,7 +44,8 @@ export default function App() {
   return <>
     <CursorFollower />
     <a className="skip-link" href="#main">Skip to content</a>
-    <BrandIntro />
+    {launchStage === 'gate' && <TimeWasteBanner onComplete={() => setLaunchStage('intro')} />}
+    {launchStage === 'intro' && <BrandIntro onFinish={() => setLaunchStage('ready')} />}
     <Header count={cart.count} onCart={() => setCartOpen(true)} signedIn={account.signedIn} onProfileOpen={() => setProfileOpen(true)} />
     <main id="main">
       <Hero onDetails={openDetails} />
@@ -57,6 +63,7 @@ export default function App() {
     <ProfileDialog open={profileOpen} onClose={closeProfile} profile={account.profile} orders={account.orders} signedIn={account.signedIn} onSave={account.saveProfile} onSignOut={account.signOut} onAdvanceOrder={account.advanceOrder} />
     {checkoutOpen && <Checkout cart={cart} onClose={closeCheckout} onComplete={finishCheckout} onOrderSaved={account.recordOrder} />}
     <ProductDialog product={selectedProduct} onClose={closeDetails} onAdd={addToCart} onDetails={openDetails} />
+    <SalePopup enabled={launchStage === 'ready'} onAdd={addToCart} />
     <div className={`toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
   </>
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { products, price, type Product } from './data/products'
+import { createRandomSaleOffer, type SalePopupOffer } from './data/salePopup'
 import type { useCart } from './hooks/useCart'
 import type { OrderHistoryEntry, PaymentMethod, ProfileDetails } from './hooks/useProfile'
 
@@ -71,15 +72,10 @@ function BrandMark({ className = '' }: { className?: string }) {
 }
 
 function BagIcon({ count, className = '' }: { count: number; className?: string }) {
-  return <svg className={`bag-icon ${className}`} viewBox="0 0 38 38" aria-hidden="true" focusable="false" data-magnetic>
-    <path className="bag-icon-orbit" d="M6.5 18.5c0-7.1 5.4-12.7 12.5-12.7s12.5 5.6 12.5 12.7" />
-    <path className="bag-icon-handle" d="M12.5 17v-3.2c0-3.7 2.9-6.7 6.5-6.7s6.5 3 6.5 6.7V17" />
-    <path className="bag-icon-body" d="M8.2 16.2h21.6l-1.7 15.3H9.9z" />
-    <path className="bag-icon-fold" d="M13.3 16.2c.7 1.7 2.6 2.7 5.7 2.7s5-1 5.7-2.7" />
-    <circle className="bag-icon-spark" cx="30" cy="8" r="2.2" />
-    <path className="bag-icon-spark-lines" d="M30 3v10M25 8h10" />
-    <text className="bag-icon-count" x="19" y="29" textAnchor="middle">{count}</text>
-  </svg>
+  return <span className={`bag-icon ${className}`} aria-hidden="true" data-magnetic>
+    <span className="bag-dustbin">🗑️</span>
+    <span className="bag-icon-count">{count}</span>
+  </span>
 }
 
 function NavigationIcon({ kind }: { kind: 'shop' | 'philosophy' | 'discover' }) {
@@ -105,11 +101,51 @@ function goHome(event: MouseEvent<HTMLAnchorElement>) {
   window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
-export function BrandIntro() {
+export function TimeWasteBanner({ onComplete }: { onComplete: () => void }) {
+  const [selected, setSelected] = useState<number | null>(null)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
+
+  useEffect(() => {
+    if (selected === null) return
+    const timer = window.setTimeout(() => {
+      onCompleteRef.current()
+    }, 5000)
+    return () => window.clearTimeout(timer)
+  }, [selected])
+
+  return <section className="time-waste-gate" role="dialog" aria-modal="true" aria-labelledby="time-waste-title">
+    <div className={`time-waste-card${selected !== null ? ' is-revealed' : ''}`}>
+      {selected === null ? <>
+        <p className="eyebrow"><i /> SUPER IMPORTANT PRE-LAUNCH CHECK</p>
+        <h2 id="time-waste-title">Pick a number between <em>1 and 10.</em></h2>
+        <p className="time-waste-subtitle">Think very carefully and choose a number in the boxes below before entering THE USELESS®.</p>
+        <div className="time-waste-grid" role="group" aria-label="Choose a number from 1 to 10">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => <button
+            key={num}
+            type="button"
+            className="time-waste-box"
+            onClick={() => setSelected(num)}
+          >
+            {num}
+          </button>)}
+        </div>
+      </> : <div className="time-waste-punchline" role="status" aria-live="polite">
+        <span className="time-waste-emoji" aria-hidden="true">😄</span>
+        <h2 id="time-waste-title" className="time-waste-big">SEE HOW WE WASTED YOUR USELESS TIME</h2>
+        <div className="time-waste-timer" aria-hidden="true"><span /></div>
+      </div>}
+    </div>
+  </section>
+}
+
+export function BrandIntro({ onFinish }: { onFinish?: () => void }) {
   const layerRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(true)
+  const onFinishRef = useRef(onFinish)
+  onFinishRef.current = onFinish
 
   useEffect(() => {
     const layer = layerRef.current
@@ -120,12 +156,14 @@ export function BrandIntro() {
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches
       || typeof logo.animate !== 'function') {
       setVisible(false)
+      onFinishRef.current?.()
       return
     }
 
     const target = destination.getBoundingClientRect()
     if (!target.width || !target.height) {
       setVisible(false)
+      onFinishRef.current?.()
       return
     }
 
@@ -166,7 +204,10 @@ export function BrandIntro() {
           fill: 'forwards',
         })
         travel.onfinish = () => {
-          if (!disposed) setVisible(false)
+          if (!disposed) {
+            setVisible(false)
+            onFinishRef.current?.()
+          }
         }
       }, 320)
     }
@@ -760,7 +801,7 @@ export function CartDrawer({ cart, open, onClose, onCheckout, onToast }: { cart:
   useDialogFocus(open, onClose, ref)
   return <><button className={`cart-scrim ${open ? 'is-open' : ''}`} aria-label="Close bag" tabIndex={open ? 0 : -1} onClick={onClose} /><aside ref={ref} className={`cart-panel ${open ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden={!open}>
     <div className="cart-head"><div><p className="eyebrow">THE UNNECESSARIES</p><h2 id="cart-title">Your bag <span className="bag-count">{cart.count}</span></h2></div><button className="cart-close" type="button" onClick={onClose} aria-label="Close shopping bag">×</button></div>
-    <div className="cart-items" aria-live="polite">{cart.count === 0 ? <div className="cart-empty-state"><span className="cart-empty-emblem" aria-hidden="true"><span className="cart-empty-symbol">∅</span></span><p>Nothing in here.<br />How appropriate.</p><button type="button" onClick={() => { onClose(); document.querySelector('#objects')?.scrollIntoView({ behavior: 'smooth' }) }}>Find something useless ↗</button></div> : products.filter((product) => cart.items[product.id]).map((product) => <div className="cart-row" key={product.id}><img src={product.image} alt="" /><div className="cart-row-copy"><strong>{product.name}</strong><small>{price(product.price)} each</small><div className="quantity-control" aria-label={`${product.name} quantity`}><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => cart.decrease(product.id)}>−</button><span aria-live="polite">{cart.items[product.id]}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => cart.add(product.id)}>+</button></div></div><div className="cart-row-end"><b>{price(product.price * cart.items[product.id])}</b><button className="remove-item" type="button" onClick={() => { cart.remove(product.id); onToast('Object removed. Your life remains unchanged.') }} aria-label={`Remove ${product.name} from bag`}>Remove</button></div></div>)}</div>
+    <div className="cart-items" aria-live="polite">{cart.count === 0 ? <div className="cart-empty-state"><span className="cart-empty-emblem" aria-hidden="true"><span className="cart-empty-symbol">🗑️</span></span><p>Nothing in here.<br />How appropriate.</p><button type="button" onClick={() => { onClose(); document.querySelector('#objects')?.scrollIntoView({ behavior: 'smooth' }) }}>Find something useless ↗</button></div> : products.filter((product) => cart.items[product.id]).map((product) => <div className="cart-row" key={product.id}><img src={product.image} alt="" /><div className="cart-row-copy"><strong>{product.name}</strong><small>{price(product.price)} each</small><div className="quantity-control" aria-label={`${product.name} quantity`}><button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => cart.decrease(product.id)}>−</button><span aria-live="polite">{cart.items[product.id]}</span><button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => cart.add(product.id)}>+</button></div></div><div className="cart-row-end"><b>{price(product.price * cart.items[product.id])}</b><button className="remove-item" type="button" onClick={() => { cart.remove(product.id); onToast('Object removed. Your life remains unchanged.') }} aria-label={`Remove ${product.name} from bag`}>Remove</button></div></div>)}</div>
     {cart.count > 0 && <div className="cart-foot"><div className="cart-total"><span>SUBTOTAL · {cart.count} OBJECT{cart.count === 1 ? '' : 'S'}</span><strong>{price(cart.subtotal)}</strong></div><p className="shipping-note">Shipping: generously free above ₹2,500. Otherwise, a small fee for a large inconvenience.</p><button className="btn btn--dark checkout-button" type="button" onClick={onCheckout}>Continue to demo checkout <span className="btn-arrow">↗</span></button><p>No payment details. No real transaction. Just vibes.</p></div>}
   </aside></>
 }
@@ -822,4 +863,79 @@ export function Checkout({ cart, onClose, onComplete, onOrderSaved }: { cart: Ca
 
 export function Closing() {
   return <section className="closing section-pad section-cream" aria-labelledby="closing-title"><div className="closing-top"><span>05 — THE MOMENT OF TRUTH</span><span>YOU'VE COME THIS FAR.</span></div><div className="closing-main"><span className="closing-spark" aria-hidden="true">✳</span><h2 id="closing-title">Your life is<br /><em>complete.</em></h2><p>But your cart isn't.<br />Fix that. Or don't. We have no stake in this.</p><a href="#objects-title" className="btn btn--dark closing-button">Shop your next nothing <span className="btn-arrow">↗</span></a></div><div className="closing-bottom"><span>YOU DESERVE IT. (PROBABLY.)</span><span>NO REFUNDS ON NOTHING.</span></div></section>
+}
+
+export function SalePopup({ onAdd, enabled = true, initialOpen = false, initialOffer }: {
+  onAdd: (id: string) => void
+  enabled?: boolean
+  initialOpen?: boolean
+  initialOffer?: SalePopupOffer
+}) {
+  const ref = useRef<HTMLElement>(null)
+  const [offer] = useState<SalePopupOffer>(() => initialOffer ?? createRandomSaleOffer())
+  const [open, setOpen] = useState(initialOpen)
+
+  const close = () => setOpen(false)
+
+  useEffect(() => {
+    if (initialOpen || !enabled) return
+    const header = document.querySelector<HTMLElement>('.site-header')
+    if (!header || header.getBoundingClientRect().width === 0) return
+
+    const timer = window.setTimeout(() => {
+      if (document.body.classList.contains('cart-open') || document.querySelector('dialog[open]')) return
+      setOpen(true)
+    }, 350)
+
+    return () => window.clearTimeout(timer)
+  }, [enabled, initialOpen])
+
+  useDialogFocus(open, close, ref)
+
+  if (!open) return null
+
+  return <div className="sale-popup-overlay" onClick={(event) => { if (event.target === event.currentTarget) close() }}>
+    <div className="sale-popup-stack">
+      <section ref={ref} className="sale-popup" role="dialog" aria-modal="true" aria-labelledby="sale-popup-title">
+        <div className="sale-popup-top">
+          <p className="eyebrow"><i /> FLASH ANTI-SALE · {offer.badge}</p>
+          <button className="sale-popup-close" type="button" onClick={close} aria-label="Close promotional offer">×</button>
+        </div>
+        <div className="sale-popup-body">
+          <div className="sale-popup-media">
+            <img src={offer.product.image} alt={offer.product.name} />
+            <span className="sale-popup-stamp">SAVE −{price(offer.extraCharge)}</span>
+          </div>
+          <div className="sale-popup-copy">
+            <span className="sale-popup-tag">{offer.product.tag}</span>
+            <h2 id="sale-popup-title">{offer.product.name}</h2>
+            <p className="sale-popup-headline">{offer.headline}</p>
+            <div className="sale-popup-pricing" aria-label="Promotional pricing">
+              <span className="sale-popup-old"><small>WAS</small><s>{price(offer.oldPrice)}</s></span>
+              <span className="sale-popup-now"><small>DEAL PRICE</small><strong>{price(offer.product.price)}</strong></span>
+              <span className="sale-popup-delta">+{price(offer.extraCharge)} MORE EXPENSIVE</span>
+            </div>
+            <div className="sale-popup-actions">
+              <button
+                className="sale-popup-add"
+                type="button"
+                onClick={() => {
+                  animateProductToBag(ref.current?.querySelector<HTMLImageElement>('.sale-popup-media img') ?? null)
+                  onAdd(offer.product.id)
+                  close()
+                }}
+              >
+                Claim terrible deal <span>+</span>
+              </button>
+              <button className="sale-popup-dismiss" type="button" onClick={close}>No thanks, I prefer keeping my money</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className="sale-popup-below" role="note" aria-label="Offer availability">
+        <span className="sale-popup-pulse" aria-hidden="true" />
+        <p>{offer.footerNote}</p>
+      </div>
+    </div>
+  </div>
 }

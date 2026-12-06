@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
+import { SalePopup } from './components'
+import { products } from './data/products'
+import { createRandomSaleOffer } from './data/salePopup'
 
 describe('THE USELESSÂ® storefront interactions', () => {
   it('adds products, adjusts quantities, removes them, and calculates the subtotal', async () => {
@@ -340,5 +343,82 @@ describe('THE USELESSÂ® storefront interactions', () => {
     await user.click(resetBtn)
     expect(screen.getByText('10 objects of questionable value')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Reset filters/ })).toBeNull()
+  })
+
+  it('creates randomized reverse-discount pop-up offers from existing products without altering the item list', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < products.length; i += 1) {
+      const offer = createRandomSaleOffer(() => i / products.length)
+      seen.add(offer.product.id)
+      expect(offer.oldPrice).toBeLessThan(offer.product.price)
+      expect(offer.extraCharge).toBe(offer.product.price - offer.oldPrice)
+      expect(offer.footerNote.length).toBeGreaterThan(10)
+    }
+    expect(seen.size).toBe(products.length)
+
+    render(<App />)
+    const grid = document.querySelector('.product-grid') as HTMLElement
+    expect(grid.querySelectorAll('.product-card')).toHaveLength(10)
+    expect(within(grid).queryByText(/MORE EXPENSIVE|Only 1,000,000/)).toBeNull()
+  })
+
+  it('shows a funny pop-up ad with existing product art, inflated deal price, footer note, and add/close actions', async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    const silence = products.find((item) => item.id === 'silence')!
+    const offer = {
+      product: silence,
+      oldPrice: 979,
+      extraCharge: 20,
+      badge: 'REVERSE DISCOUNT',
+      headline: 'Why pay ₹979 for silence when you can heroically pay ₹999?',
+      footerNote: 'Hurry! Only 1,000,000 bottles of nothing left per person. Shhh.',
+    }
+
+    const view = render(<SalePopup onAdd={onAdd} initialOpen initialOffer={offer} />)
+    const dialog = screen.getByRole('dialog', { name: 'Bottled Silence' })
+    expect(within(dialog).getByRole('img', { name: 'Bottled Silence' }).getAttribute('src')).toBe('images/01_Bottled_Silence.jpg')
+    expect(within(dialog).getByText('₹979')).toBeTruthy()
+    expect(within(dialog).getByText('₹999')).toBeTruthy()
+    expect(within(dialog).getByText('+₹20 MORE EXPENSIVE')).toBeTruthy()
+    expect(screen.getByRole('note', { name: 'Offer availability' }).textContent).toContain('1,000,000')
+
+    await user.click(within(dialog).getByRole('button', { name: /Claim terrible deal/ }))
+    expect(onAdd).toHaveBeenCalledWith('silence')
+    expect(screen.queryByRole('dialog', { name: 'Bottled Silence' })).toBeNull()
+
+    view.unmount()
+    render(<SalePopup onAdd={onAdd} initialOpen initialOffer={offer} />)
+    await user.click(screen.getByRole('button', { name: 'No thanks, I prefer keeping my money' }))
+    expect(screen.queryByRole('dialog', { name: 'Bottled Silence' })).toBeNull()
+  })
+
+  it('uses a dustbin emoji for the cart icon and shows the 1-to-10 time-waster banner before launch', async () => {
+    const user = userEvent.setup()
+    const view = render(<App />)
+    expect(document.querySelector('.bag-button .bag-dustbin')?.textContent).toBe('🗑️')
+    await user.click(screen.getByRole('button', { name: /Open shopping bag, 0 items/ }))
+    const drawer = screen.getByRole('dialog', { name: /Your bag/ })
+    expect(within(drawer).getByText('🗑️')).toBeTruthy()
+    view.unmount()
+
+    vi.useFakeTimers()
+    try {
+      render(<App initialStage="gate" />)
+      const gate = screen.getByRole('dialog', { name: /Pick a number between 1 and 10/ })
+      const boxes = within(gate).getByRole('group', { name: 'Choose a number from 1 to 10' })
+      expect(within(boxes).getAllByRole('button')).toHaveLength(10)
+
+      fireEvent.click(within(boxes).getByRole('button', { name: '7' }))
+      expect(screen.getByText('SEE HOW WE WASTED YOUR USELESS TIME')).toBeTruthy()
+      expect(screen.getByText('😄')).toBeTruthy()
+
+      act(() => { vi.advanceTimersByTime(4999) })
+      expect(screen.getByText('SEE HOW WE WASTED YOUR USELESS TIME')).toBeTruthy()
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(screen.queryByText('SEE HOW WE WASTED YOUR USELESS TIME')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
