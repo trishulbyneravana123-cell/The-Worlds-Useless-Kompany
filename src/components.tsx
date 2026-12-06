@@ -296,9 +296,9 @@ export function Header({ count, onCart, signedIn, onProfileOpen }: {
         <a href="#manifesto" onClick={closeMenu}><NavigationIcon kind="philosophy" />Our philosophy</a>
         <a href="#discover" onClick={closeMenu}><NavigationIcon kind="discover" />Discover</a>
       </nav>
-      <div className="header-actions"><button className="account-button" type="button" onClick={onProfileOpen} aria-label={signedIn ? 'Open account' : 'Sign in'} title={signedIn ? 'Open account' : 'Sign in'} aria-haspopup="dialog">
+      <div className="header-actions"><button className="account-button" type="button" onClick={onProfileOpen} aria-label={signedIn ? 'Open account' : 'Open profile'} title={signedIn ? 'Open account' : 'Profile'} aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true" data-magnetic><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
-        <span>{signedIn ? 'Account' : 'Sign in'}</span>
+        <span>{signedIn ? 'Account' : 'Profile'}</span>
       </button><button className={`bag-button ${count > 0 ? 'is-filled' : ''}`} type="button" onClick={onCart} aria-label={`Open shopping bag, ${count} ${count === 1 ? 'item' : 'items'}`}>
         <span className="bag-label">Your bag</span>
         <BagIcon count={count} />
@@ -354,7 +354,7 @@ export function BottomNavigation({ onProfileOpen, profileOpen, signedIn }: {
     </a>
     <button className={active === 'profile' ? 'is-active' : ''} type="button" onClick={() => { setActive('profile'); onProfileOpen() }} aria-haspopup="dialog" aria-expanded={profileOpen}>
       <svg viewBox="0 0 24 24" aria-hidden="true" data-magnetic><circle cx="12" cy="8" r="3.5" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
-      <span>{signedIn ? 'Account' : 'Sign in'}</span>
+      <span>{signedIn ? 'Account' : 'Profile'}</span>
     </button>
   </nav>
 }
@@ -685,14 +685,13 @@ function useDialogFocus(isOpen: boolean, onClose: () => void, ref: RefObject<HTM
   }, [isOpen, onClose, ref])
 }
 
-export function ProfileDialog({ open, onClose, profile, orders, signedIn, onSave, onSignIn, onSignOut, onAdvanceOrder }: {
+export function ProfileDialog({ open, onClose, profile, orders, signedIn, onSave, onSignOut, onAdvanceOrder }: {
   open: boolean
   onClose: () => void
   profile: ProfileDetails
   orders: OrderHistoryEntry[]
   signedIn: boolean
   onSave: (details: ProfileDetails) => void
-  onSignIn: (details: ProfileDetails) => void
   onSignOut: () => void
   onAdvanceOrder: (id: string) => void
 }) {
@@ -711,11 +710,6 @@ export function ProfileDialog({ open, onClose, profile, orders, signedIn, onSave
     event.preventDefault()
     onSave({ name: name.trim() || 'Guest Shopper', email: email.trim() })
   }
-  const signIn = (event: FormEvent) => {
-    event.preventDefault()
-    onSignIn({ name: name.trim(), email: email.trim() })
-  }
-
   return <div className={`profile-overlay ${open ? 'is-open' : ''}`} aria-hidden={!open} onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <section ref={ref} className="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profile-title">
       <header className="profile-header">
@@ -725,7 +719,7 @@ export function ProfileDialog({ open, onClose, profile, orders, signedIn, onSave
       <div className="profile-content">
         <div className="profile-account">
           <span className="profile-avatar" aria-hidden="true">{(signedIn ? profile.name.trim() : 'G').slice(0, 1).toUpperCase()}</span>
-          <div><strong>{signedIn ? profile.name : 'Guest session'}</strong><small>{signedIn ? profile.email : 'Not signed in · local demo'}</small></div>
+          <div><strong>{signedIn ? profile.name : 'Guest profile'}</strong><small>{signedIn ? profile.email : 'Browsing without an account'}</small></div>
           {signedIn && <button className="profile-signout" type="button" onClick={onSignOut}>Sign out</button>}
         </div>
         {signedIn
@@ -736,13 +730,7 @@ export function ProfileDialog({ open, onClose, profile, orders, signedIn, onSave
             <button type="submit">Save details</button>
             <p>Demo profile saved only in this browser. No password or real authentication.</p>
           </form>
-          : <form className="profile-form profile-signin" onSubmit={signIn}>
-            <h3>Sign in to your demo account</h3>
-            <label>Name<input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" /></label>
-            <label>Email address<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" /></label>
-            <button type="submit">Sign in locally</button>
-            <p>Demo only: no password, real authentication, or cross-device account. Details stay in this browser.</p>
-          </form>}
+          : <p className="profile-guest-note">No account is needed to shop. Your order history is available here on this device.</p>}
         <section className="profile-orders" aria-labelledby="profile-orders-title">
           <div className="profile-orders-heading"><h3 id="profile-orders-title">Order history</h3><span>{orders.length} {orders.length === 1 ? 'ORDER' : 'ORDERS'}</span></div>
           {orders.length === 0 ? <p className="profile-orders-empty">No orders yet. Your fictional purchases will appear here after checkout.</p> : <div className="profile-order-list">

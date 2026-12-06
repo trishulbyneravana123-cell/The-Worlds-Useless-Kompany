@@ -3379,6 +3379,16 @@ dd {
   font-size: 10px;
 }
 
+.profile-guest-note {
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-left: 2px solid var(--lime-dim);
+  background: rgba(33, 27, 22, 0.035);
+  color: var(--grey-dark);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .profile-orders {
   padding-top: 18px;
 }

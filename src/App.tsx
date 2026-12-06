@@ -54,7 +54,7 @@ export default function App() {
     <Footer />
     <BottomNavigation onProfileOpen={() => setProfileOpen(true)} profileOpen={profileOpen} signedIn={account.signedIn} />
     <CartDrawer cart={cart} open={cartOpen} onClose={closeCart} onCheckout={startCheckout} onToast={notify} />
-    <ProfileDialog open={profileOpen} onClose={closeProfile} profile={account.profile} orders={account.orders} signedIn={account.signedIn} onSave={account.saveProfile} onSignIn={account.signIn} onSignOut={account.signOut} onAdvanceOrder={account.advanceOrder} />
+    <ProfileDialog open={profileOpen} onClose={closeProfile} profile={account.profile} orders={account.orders} signedIn={account.signedIn} onSave={account.saveProfile} onSignOut={account.signOut} onAdvanceOrder={account.advanceOrder} />
     {checkoutOpen && <Checkout cart={cart} onClose={closeCheckout} onComplete={finishCheckout} onOrderSaved={account.recordOrder} />}
     <ProductDialog product={selectedProduct} onClose={closeDetails} onAdd={addToCart} onDetails={openDetails} />
     <div className={`toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast}</div>

@@ -113,10 +113,6 @@ export function useProfile() {
   }, [signedIn])
 
   const saveProfile = useCallback((details: ProfileDetails) => setProfile(details), [])
-  const signIn = useCallback((details: ProfileDetails) => {
-    setProfile(details)
-    setSignedIn(true)
-  }, [])
   const signOut = useCallback(() => setSignedIn(false), [])
   const recordOrder = useCallback((items: Record<string, number>, subtotal: number, total: number, paymentMethod: PaymentMethod) => {
     setOrders((current) => [{
@@ -135,5 +131,5 @@ export function useProfile() {
       : order))
   }, [])
 
-  return { profile, orders, signedIn, saveProfile, signIn, signOut, recordOrder, advanceOrder }
+  return { profile, orders, signedIn, saveProfile, signOut, recordOrder, advanceOrder }
 }
