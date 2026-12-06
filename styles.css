@@ -4061,8 +4061,8 @@ dd {
   }
 
   .custom-cursor.has-label .cursor-ring {
-    width: 62px;
-    height: 62px;
+    width: 48px;
+    height: 48px;
     background: var(--lime);
     border-color: var(--lime);
   }
