@@ -38,6 +38,7 @@
 .surprise-result { grid-template-columns: 64px 1fr 38px; }
 .surprise-result.is-leaving { opacity: 0; transform: translateY(-8px); }
 .surprise-result img { width: 64px; height: 64px; }
+.surprise-add,.quantity-control button { display: grid; place-items: center; padding: 0; line-height: 1; text-align: center; }
 .surprise-details { grid-column: 2; justify-self: start; border: 0; border-bottom: 1px solid var(--line-light); padding: 6px 0 4px; background: none; color: var(--ink); font: 10px var(--mono); cursor: pointer; }
 .surprise-details:hover { border-color: var(--lime-dim); color: #66781e; }
 .surprise-art img { transition: opacity .25s, transform .3s var(--ease); }
@@ -78,7 +79,7 @@
 .quiz-recommendation > img { width: 58px; height: 58px; object-fit: cover; border: 1px solid rgba(33,27,22,.12); }
 .quiz-recommendation span,.quiz-recommendation small { display: block; color: var(--grey); font: 10px var(--mono); }
 .quiz-recommendation strong { display: block; margin: 4px 0; font: 500 16px var(--serif); color: var(--ink); }
-.quiz-add { width: 42px; height: 42px; border: 1px solid rgba(33,27,22,.34); border-radius: 50%; background: none; color: var(--ink); font-size: 18px; cursor: pointer; }
+.quiz-add { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(33,27,22,.34); border-radius: 50%; background: none; color: var(--ink); font-size: 18px; line-height: 1; text-align: center; cursor: pointer; }
 .quiz-add:hover { background: var(--ink); border-color: var(--ink); color: var(--cream); }
 .quiz-restart { grid-column: 1 / -1; justify-self: start; color: var(--grey); font-size: 10px; }
 .product-dialog[open] { grid-template-columns: 1fr 1.05fr; }
@@ -109,7 +110,7 @@
 .dialog-add span { font-size: 16px; }
 .dialog-purchase { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-top: 24px; }
 .dialog-quantity { display: flex; align-items: center; min-height: 44px; border: 1px solid rgba(33,27,22,.24); }
-.dialog-quantity button { width: 42px; height: 42px; border: 0; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; transition: background-color .2s,color .2s; }
+.dialog-quantity button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; text-align: center; cursor: pointer; transition: background-color .2s,color .2s; }
 .dialog-quantity button:hover:not(:disabled) { background: var(--ink); color: var(--cream); }
 .dialog-quantity button:disabled { color: #8a8074; cursor: not-allowed; }
 .dialog-quantity output { min-width: 28px; color: var(--ink); font: 11px var(--mono); text-align: center; }
@@ -131,7 +132,7 @@
 .checkout-top { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--line-light); padding-bottom: 17px; }
 .checkout-close { width: 42px; height: 42px; border: 1px solid var(--line-light); border-radius: 50%; background: transparent; font-size: 23px; cursor: pointer; }
 .checkout-close:hover { background: var(--lime); }
-.cart-close,.profile-close,.checkout-close,.dialog-close { display: grid; place-items: center; padding: 0 0 6px; text-align: center; line-height: 1; }
+.cart-close,.profile-close,.checkout-close,.dialog-close { display: grid; place-items: center; padding: 0; text-align: center; line-height: 1; }
 .checkout-heading { max-width: 480px; padding: 40px 0 26px; }
 .checkout-heading .eyebrow { color: var(--grey-dark); }
 .checkout-heading h2,.checkout-confirmation h2 { margin: 15px 0; font: 500 clamp(48px,7vw,76px)/.9 var(--sans); letter-spacing: -.055em; }
@@ -822,7 +823,7 @@ section::after {
   left: 50%;
   display: block;
   line-height: 1;
-  transform: translate(-50%, calc(-50% - 2px));
+  transform: translate(-50%, -50%);
 }
 
 .add-button:hover .add-button-icon,
